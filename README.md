@@ -18,17 +18,13 @@
 
 ## 🎬 Demo
 
-<!--
-  To add the video:
-  1. On GitHub, open README.md and click the ✏️ (Edit) button.
-  2. Drag your .mp4 file (up to 10 MB) into the editor, right below this comment.
-     GitHub uploads it and inserts a link that plays inline.
-  3. Delete the "coming soon" line below and commit.
-  Larger video? Upload it to YouTube and use:
-  [![Watch the demo](https://img.youtube.com/vi/VIDEO_ID/hqdefault.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
--->
+*Left: an animated simulation of the home. Right: the real system on the breadboard, in sync.*
 
-> 📹 *Demo video coming soon.*
+<a href="media/demo.mp4">
+  <img src="media/demo-thumbnail.jpg" alt="Demo video: simulation and the real system side by side" width="800">
+</a>
+
+▶️ **[Watch the demo video (3:42)](media/demo.mp4)**
 
 ---
 
