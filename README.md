@@ -20,11 +20,11 @@
 
 *Left: an animated simulation of the home. Right: the real system on the breadboard, in sync.*
 
-<a href="media/demo.mp4">
+<a href="https://github.com/NaamaLaufer/listening-home/raw/main/media/demo.mp4">
   <img src="media/demo-thumbnail.jpg" alt="Demo video: simulation and the real system side by side" width="800">
 </a>
 
-▶️ **[Watch the demo video (3:42)](media/demo.mp4)**
+▶️ **[Watch the demo video (3:42)](https://github.com/NaamaLaufer/listening-home/raw/main/media/demo.mp4)**
 
 ---
 
