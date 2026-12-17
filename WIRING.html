@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בית שומע – שלב 1: חיווט ובדיקות</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#fff; --ink:#1f2328; --muted:#5d6670; --line:#e3ded3;
+    --accent:#2f6f5e; --accent-soft:#e3efe9; --warn:#a4561a; --warn-soft:#fbeee2;
+    --code:#f1efe9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,"Noto Sans Hebrew",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px}
+  header{background:var(--accent);color:#fff;padding:28px 20px 22px}
+  header .wrap{max-width:980px;margin:auto}
+  header h1{margin:0 0 4px;font-size:28px}
+  header p{margin:0;opacity:.9}
+  .progress{margin-top:14px;background:rgba(255,255,255,.25);border-radius:99px;height:10px;overflow:hidden}
+  .progress div{height:100%;width:0;background:#fff;transition:width .3s}
+  #ptext{font-size:14px;margin-top:6px;opacity:.95}
+  nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:980px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px}
+  nav button{border:0;background:transparent;padding:8px 12px;border-radius:8px;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap;color:var(--muted)}
+  nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  nav button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-inline-start:6px;vertical-align:middle}
+  nav button.done .dot{background:var(--accent)}
+  main{max-width:980px;margin:auto;padding:22px 16px 60px}
+  section{display:none}
+  section.on{display:block}
+  h2{font-size:24px;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+  .card h3{margin:0 0 10px;font-size:18px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#faf9f6;color:var(--muted);font-weight:600}
+  tr:last-child td{border-bottom:0}
+  code,.pin{font-family:Consolas,"Courier New",monospace;background:var(--code);padding:1px 6px;border-radius:5px;direction:ltr;unicode-bidi:embed;font-size:14px}
+  .pin{font-weight:700;color:var(--accent);background:var(--accent-soft)}
+  .file{display:inline-block;direction:ltr;font-family:Consolas,monospace;background:var(--ink);color:#fff;padding:4px 10px;border-radius:6px;font-size:14px}
+  .warn{background:var(--warn-soft);border:1px solid #efcfae;border-inline-start:5px solid var(--warn);border-radius:10px;padding:12px 16px;margin:12px 0}
+  .tip{background:var(--accent-soft);border-inline-start:5px solid var(--accent);border-radius:10px;padding:12px 16px;margin:12px 0}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  ol.steps li{counter-increment:s;position:relative;padding:8px 44px 8px 0;border-bottom:1px dashed var(--line)}
+  ol.steps li:last-child{border-bottom:0}
+  ol.steps li::before{content:counter(s);position:absolute;right:0;top:8px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .serial{direction:ltr;text-align:left;background:#17202a;color:#9fe3b9;font-family:Consolas,monospace;border-radius:8px;padding:12px 14px;font-size:14px;white-space:pre;overflow-x:auto}
+  .checks label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+  .checks input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:none}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+  .flow span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+  .flow b{color:var(--muted)}
+  .navbtns{display:flex;justify-content:space-between;margin-top:20px}
+  .navbtns button{font:inherit;border:1px solid var(--accent);background:var(--card);color:var(--accent);padding:8px 18px;border-radius:8px;cursor:pointer}
+  .navbtns button.primary{background:var(--accent);color:#fff}
+  input.code{font-family:Consolas,monospace;width:90px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;direction:ltr}
+  @media print{nav,.navbtns,.progress,#ptext{display:none} section{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1>בית שומע – שלב 1: חיווט ובדיקות</h1>
+  <p>מחברים רכיב אחד, מעלים את סקיצת הבדיקה שלו ובודקים שהוא עובד. רק אחר כך עוברים לרכיב הבא.</p>
+  <div class="progress"><div id="pbar"></div></div>
+  <div id="ptext"></div>
+</div></header>
+
+<nav><div class="wrap" id="tabs"></div></nav>
+
+<main>
+
+<!-- ===================== 0 ===================== -->
+<section data-title="התחלה">
+  <h2>לפני שמתחילים</h2>
+  <p class="sub">את החלק הזה עושים פעם אחת בלבד.</p>
+
+  <div class="card">
+    <h3>למה יש 6 בדיקות?</h3>
+    <p>ללוח Arduino אפשר להעלות רק תוכנה אחת בכל פעם. לכל קבוצת רכיבים יש תוכנת בדיקה קטנה משלה, וכך תקלה בחיווט מתגלה מיד ובמקום הנכון. אחרי שכל הבדיקות עוברות, מעלים את התוכנה המלאה פעם אחת, והיא נשארת על הלוח.</p>
+    <div class="flow"><span>כפתורים</span><b>←</b><span>נורית ורטט</span><b>←</b><span>מסך</span><b>←</b><span>שלט</span><b>←</b><span>מטריצה</span><b>←</b><span>חיישנים</span><b>←</b><span>✔ שלב 2</span></div>
+  </div>
+
+  <div class="card checks">
+    <h3>הכנה</h3>
+    <label><input type="checkbox" data-k="p1"> מחלצים את קובץ ה-ZIP: קליק ימני ← "חלץ הכל"</label>
+    <label><input type="checkbox" data-k="p2"> ב-Arduino IDE: ‏Tools ← Manage Libraries ← מתקינים את <b>IRremote</b> (מאת Armin Joachimsmeyer, גרסה 4.x)</label>
+    <label><input type="checkbox" data-k="p3"> מתקינים גם את <b>LiquidCrystal_I2C</b> (מאת Frank de Brabander)</label>
+    <label><input type="checkbox" data-k="p4"> רושמים את מספרי הגרסאות של הספריות (צריך אותם ל-README)</label>
+    <label><input type="checkbox" data-k="p5"> ‏Tools ← Board ← <b>Arduino Uno</b>, ו-Tools ← Port ← היציאה של הלוח</label>
+    <label><input type="checkbox" data-k="p6"> ב-Breadboard: מסילה אדומה ← <span class="pin">5V</span> של הלוח, מסילה כחולה ← <span class="pin">GND</span> של הלוח</label>
+  </div>
+
+  <div class="card">
+    <h3>איך מריצים כל בדיקה</h3>
+    <ol class="steps">
+      <li><b>מנתקים</b> את הלוח מה-USB</li>
+      <li>מחברים את הרכיבים לפי הטבלה בלשונית של הבדיקה</li>
+      <li>מחברים את ה-USB בחזרה</li>
+      <li>‏File ← Open ← פותחים את קובץ ה-<code>.ino</code> של הבדיקה</li>
+      <li>לוחצים <b>Verify ✓</b>. אם מופיעה שגיאה, שולחים אותה</li>
+      <li>לוחצים <b>Upload →</b></li>
+      <li>פותחים <b>Serial Monitor</b> (זכוכית המגדלת למעלה), ובוחרים למטה <b>115200</b></li>
+      <li>בודקים שמופיע מה שכתוב ב"מה אמור להופיע"</li>
+    </ol>
+  </div>
+  <div class="tip">אין צורך לפרק את החיבורים בין בדיקה לבדיקה. הרכיבים מצטברים על הלוח.</div>
+</section>
+
+<!-- ===================== 1 ===================== -->
+<section data-title="1. כפתורים">
+  <h2>בדיקה 1: כפתורים וחיישן נקישה</h2>
+  <p class="sub">קובץ: <span class="file">tests/t01_buttons_knock/t01_buttons_knock.ino</span></p>
+
+  <div class="card">
+    <h3>חיבורים</h3>
+    <table>
+      <tr><th>רכיב</th><th>רגל אחת</th><th>רגל שנייה</th></tr>
+      <tr><td>🟢 כפתור "משלוח"</td><td><span class="pin">A2</span></td><td><span class="pin">GND</span></td></tr>
+      <tr><td>🔵 כפתור "אורח"</td><td><span class="pin">A3</span></td><td><span class="pin">GND</span></td></tr>
+      <tr><td>🟡 כפתור "טכנאי"</td><td><span class="pin">D4</span></td><td><span class="pin">GND</span></td></tr>
+      <tr><td>🔴 כפתור "דחוף"</td><td><span class="pin">D7</span></td><td><span class="pin">GND</span></td></tr>
+      <tr><td>מתג רטט</td><td><span class="pin">D2</span></td><td><span class="pin">GND</span></td></tr>
+    </table>
+    <div class="tip"><b>אין צורך בנגדים.</b> הקוד מפעיל נגד pull-up פנימי. לכפתור יש 4 רגליים: מחברים רגליים <b>באלכסון</b>, וכך החיבור נכון בכל כיוון.</div>
+  </div>
+
+  <div class="card">
+    <h3>מה אמור להופיע</h3>
+    <div class="serial">T01 ready: press buttons / knock the door
+BTN,PACKAGE,lat_us=31240,edges=2
+KNOCK,start
+KNOCK,hits=7</div>
+    <p>ה-<code>lat_us</code> צריך להיות <b>קטן מ-50000</b> (50 אלפיות שנייה).</p>
+  </div>
+
+  <div class="card checks">
+    <h3>✔ הבדיקה עברה?</h3>
+    <label><input type="checkbox" data-k="t1a"> כל אחד מ-4 הכפתורים מופיע עם השם הנכון</label>
+    <label><input type="checkbox" data-k="t1b"> נקישה על הדלת מופיעה כ-KNOCK</label>
+    <label><input type="checkbox" data-k="t1c"> ‏lat_us קטן מ-50000</label>
+  </div>
+</section>
+
+<!-- ===================== 2 ===================== -->
+<section data-title="2. נורית ורטט">
+  <h2>בדיקה 2: נורית RGB ומנוע רטט</h2>
+  <p class="sub">קובץ: <span class="file">tests/t02_rgb_haptic/t02_rgb_haptic.ino</span></p>
+
+  <div class="grid2">
+  <div class="card">
+    <h3>נורית RGB (אנודה משותפת)</h3>
+    <table>
+      <tr><th>רגל</th><th>חיבור</th></tr>
+      <tr><td>הרגל הארוכה</td><td><span class="pin">5V</span></td></tr>
+      <tr><td>אדום</td><td>נגד 220Ω ← <span class="pin">D5</span></td></tr>
+      <tr><td>ירוק</td><td>נגד 220Ω ← <span class="pin">D6</span></td></tr>
+      <tr><td>כחול</td><td>נגד 220Ω ← <span class="pin">D9</span></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h3>דרייבר L293D</h3>
+    <p style="margin-top:0;color:var(--muted);font-size:14px">החריץ או הנקודה על השבב מסמנים את פין 1</p>
+    <table>
+      <tr><th>פין</th><th>חיבור</th></tr>
+      <tr><td>1 (EN1)</td><td><span class="pin">D10</span></td></tr>
+      <tr><td>2 (IN1)</td><td><span class="pin">5V</span> (קבוע)</td></tr>
+      <tr><td>7 (IN2)</td><td><span class="pin">GND</span> (קבוע)</td></tr>
+      <tr><td>3, 6</td><td>המנוע, עם קבל 0.1µF בין ההדקים</td></tr>
+      <tr><td>4, 5, 12, 13</td><td><span class="pin">GND</span></td></tr>
+      <tr><td>16</td><td><span class="pin">5V</span> מהלוח</td></tr>
+      <tr><td>8</td><td>ספק המנוע</td></tr>
+    </table>
+  </div>
+  </div>
+
+  <div class="warn"><b>⚠ ספק המנוע:</b> ה-L293D מאבד בערך 2.5V. משתי סוללות AA המנוע כנראה לא יסתובב. במקרה כזה מזינים את פין 8 מ<b>מודול אספקת המתח</b> (מגשר על 5V) שמחובר לסוללת 9V. <b>GND משותף</b> ללוח הוא חובה.</div>
+  <div class="tip">המשקולת היא טיפת דבק חם בצד אחד של ציר המנוע. מחכים שתתקשה לפני ההפעלה. כדי שהמנוע יגיע עד מתחת לכרית, מחברים אותו בכבל ארוך.</div>
+
+  <div class="card">
+    <h3>מה אמור לקרות</h3>
+    <p>קודם אדום, ירוק וכחול, חצי שנייה כל אחד. אחר כך 9 אירועים, כל אחד בצבע ובדפוס רטט משלו:</p>
+    <div class="serial">EVT,FIRE,pat=0xFFFF
+EVT,PACKAGE,pat=0xA000
+...</div>
+  </div>
+
+  <div class="card checks">
+    <h3>✔ הבדיקה עברה?</h3>
+    <label><input type="checkbox" data-k="t2a"> הצבעים בבדיקה העצמית מופיעים בסדר אדום, ירוק, כחול (אחרת החוטים מוחלפים)</label>
+    <label><input type="checkbox" data-k="t2b"> המנוע רוטט ומרגישים אותו</label>
+    <label><input type="checkbox" data-k="t2c"> בעיניים עצומות אפשר להבחין בין "משלוח" (2 קצרים) לבין "אורח" (ארוך אחד)</label>
+  </div>
+</section>
+
+<!-- ===================== 3 ===================== -->
+<section data-title="3. מסך">
+  <h2>בדיקה 3: מסך LCD</h2>
+  <p class="sub">קובץ: <span class="file">tests/t03_lcd/t03_lcd.ino</span></p>
+
+  <div class="card">
+    <h3>חיבורים</h3>
+    <table>
+      <tr><th>מתאם I2C בגב המסך</th><th>חיבור</th></tr>
+      <tr><td>GND</td><td><span class="pin">GND</span></td></tr>
+      <tr><td>VCC</td><td><span class="pin">5V</span></td></tr>
+      <tr><td>SDA</td><td><span class="pin">A4</span></td></tr>
+      <tr><td>SCL</td><td><span class="pin">A5</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>מה אמור להופיע</h3>
+    <div class="serial">I2C scan:
+  found 0x27
+T03 ready
+LCD,full_line_us=2840</div>
+    <p>על המסך מופיע <code>BEIT SHOMEA</code>, ושעון רץ.</p>
+    <div class="tip">אם המסך מואר אבל ריק, מסובבים עם מברג את הפוטנציומטר הכחול שבגב המסך (ניגודיות).</div>
+  </div>
+
+  <div class="card checks">
+    <h3>✔ הבדיקה עברה?</h3>
+    <label><input type="checkbox" data-k="t3a"> הטקסט מופיע על המסך</label>
+    <label><input type="checkbox" data-k="t3b"> כתובת שנמצאה: <input class="code" data-k="lcdaddr" placeholder="0x27"></label>
+    <label><input type="checkbox" data-k="t3c"> ‏full_line_us = <input class="code" data-k="lcdus" placeholder="____"> (ייכנס לדוח)</label>
+  </div>
+</section>
+
+<!-- ===================== 4 ===================== -->
+<section data-title="4. שלט">
+  <h2>בדיקה 4: מקלט ושלט IR</h2>
+  <p class="sub">קובץ: <span class="file">tests/t04_ir_remote/t04_ir_remote.ino</span></p>
+
+  <div class="card">
+    <h3>חיבורים</h3>
+    <table>
+      <tr><th>מקלט IR</th><th>חיבור</th></tr>
+      <tr><td>OUT / DATA</td><td><span class="pin">D3</span></td></tr>
+      <tr><td>GND</td><td><span class="pin">GND</span></td></tr>
+      <tr><td>VCC</td><td><span class="pin">5V</span></td></tr>
+    </table>
+    <div class="warn">לפני החיבור בודקים את סדר הרגליים בתרשים בפרק 21 במדריך של Freenove. חיבור הפוך עלול להזיק לרכיב. בשלט עצמו מוציאים את לשונית הפלסטיק של הסוללה.</div>
+  </div>
+
+  <div class="card">
+    <h3>מה אמור להופיע</h3>
+    <div class="serial">IR,proto=NEC,addr=0x0,cmd=0x45</div>
+  </div>
+
+  <div class="card">
+    <h3>✍ טבלת המקשים: לוחצים על כל מקש ורושמים את ה-cmd</h3>
+    <table>
+      <tr><th>פעולה</th><th>מקש מוצע</th><th>cmd</th></tr>
+      <tr><td>אישור (ACK)</td><td>OK / Power</td><td><input class="code" data-k="ir_ack" placeholder="0x__"></td></tr>
+      <tr><td>✓ "אני בא"</td><td>1</td><td><input class="code" data-k="ir_1" placeholder="0x__"></td></tr>
+      <tr><td>⏳ "רגע"</td><td>2</td><td><input class="code" data-k="ir_2" placeholder="0x__"></td></tr>
+      <tr><td>⬇ "השאר ליד הדלת"</td><td>3</td><td><input class="code" data-k="ir_3" placeholder="0x__"></td></tr>
+      <tr><td>✗ "לא עכשיו"</td><td>4</td><td><input class="code" data-k="ir_4" placeholder="0x__"></td></tr>
+      <tr><td>☺ "תודה"</td><td>5</td><td><input class="code" data-k="ir_5" placeholder="0x__"></td></tr>
+      <tr><td>דריכה / ביטול</td><td>0</td><td><input class="code" data-k="ir_arm" placeholder="0x__"></td></tr>
+      <tr><td>יומן "מה פספסתי"</td><td>Menu / Mode</td><td><input class="code" data-k="ir_log" placeholder="0x__"></td></tr>
+    </table>
+  </div>
+  <div class="card checks">
+    <h3>✔ הבדיקה עברה?</h3>
+    <label><input type="checkbox" data-k="t4a"> כל מקש מדפיס cmd משלו, והטבלה מלאה</label>
+  </div>
+</section>
+
+<!-- ===================== 5 ===================== -->
+<section data-title="5. מטריצה">
+  <h2>בדיקה 5: מטריצת לדים 8x8</h2>
+  <p class="sub">קובץ: <span class="file">tests/t05_matrix/t05_matrix.ino</span>. זה החיבור עם הכי הרבה חוטים, אז עובדים לאט.</p>
+
+  <div class="card">
+    <h3>שני אוגרי 74HC595</h3>
+    <table>
+      <tr><th>פין באוגר</th><th>אוגר A (שורות)</th><th>אוגר B (עמודות)</th></tr>
+      <tr><td>16 VCC, ‏10 MR</td><td><span class="pin">5V</span></td><td><span class="pin">5V</span></td></tr>
+      <tr><td>8 GND, ‏13 OE</td><td><span class="pin">GND</span></td><td><span class="pin">GND</span></td></tr>
+      <tr><td>14 DS (נתונים)</td><td><span class="pin">D11</span></td><td>פין 9 (Q7') של <b>אוגר A</b></td></tr>
+      <tr><td>11 SH_CP (שעון)</td><td><span class="pin">D13</span></td><td><span class="pin">D13</span></td></tr>
+      <tr><td>12 ST_CP (נעילה)</td><td><span class="pin">D8</span></td><td><span class="pin">D8</span></td></tr>
+      <tr><td>Q0–Q7 (פינים 15, 1–7)</td><td>ישר לשורות 1–8 של המטריצה</td><td>דרך 8 נגדי 220Ω לעמודות 1–8</td></tr>
+    </table>
+    <div class="tip">את מספור הרגליים של המטריצה לוקחים מהתרשים בפרק 15.2 במדריך של Freenove. מסמנים כל חוט שחובר.</div>
+  </div>
+
+  <div class="card">
+    <h3>פקודות ב-Serial Monitor (מקלידים ולוחצים Enter)</h3>
+    <table>
+      <tr><th>מקש</th><th>מה קורה</th><th>מה בודקים</th></tr>
+      <tr><td><code>a</code></td><td>כל 64 הנקודות דולקות</td><td>שורה או עמודה כבויה = חוט לא מחובר</td></tr>
+      <tr><td><code>d</code></td><td>נקודה רצה</td><td>צריכה להתחיל משמאל-למעלה ולרוץ ימינה</td></tr>
+      <tr><td><code>s</code></td><td>6 סמלי התשובה מתחלפים</td><td>✓ ⏳ ⬇ ✗ ☺ ?</td></tr>
+      <tr><td><code>x</code></td><td>כיבוי</td><td></td></tr>
+    </table>
+    <div class="tip">אם התמונה הפוכה או משוקפת, <b>לא משנים את החיווט</b>. בראש הקובץ משנים ל-1 את אחד הדגלים: <code>MIRROR_X</code>, <code>MIRROR_Y</code> או <code>SWAP_BYTES</code>.</div>
+  </div>
+
+  <div class="card checks">
+    <h3>✔ הבדיקה עברה?</h3>
+    <label><input type="checkbox" data-k="t5a"> כל הנקודות נדלקות עם <code>a</code></label>
+    <label><input type="checkbox" data-k="t5b"> הסמלים מופיעים ישרים ולא משוקפים</label>
+    <label><input type="checkbox" data-k="t5c"> אין הבהוב נראה לעין</label>
+    <label><input type="checkbox" data-k="t5d"> ‏max_row_us = <input class="code" data-k="rowus" placeholder="__"> (יעד: פחות מ-10)</label>
+  </div>
+</section>
+
+<!-- ===================== 6 ===================== -->
+<section data-title="6. חיישנים">
+  <h2>בדיקה 6: חום, אור ותנועה</h2>
+  <p class="sub">קובץ: <span class="file">tests/t06_sensors/t06_sensors.ino</span></p>
+
+  <div class="card">
+    <h3>חיבורים</h3>
+    <table>
+      <tr><th>רכיב</th><th>חיבור</th></tr>
+      <tr><td>תרמיסטור</td><td><span class="pin">5V</span> ← נגד 10kΩ ← <span class="pin">A0</span> ← תרמיסטור ← <span class="pin">GND</span></td></tr>
+      <tr><td>LDR (חיישן אור)</td><td><span class="pin">5V</span> ← נגד 10kΩ ← <span class="pin">A1</span> ← LDR ← <span class="pin">GND</span></td></tr>
+      <tr><td>חיישן תנועה PIR</td><td>VCC ← <span class="pin">5V</span>,&nbsp; OUT ← <span class="pin">D12</span>,&nbsp; GND ← <span class="pin">GND</span></td></tr>
+    </table>
+    <div class="tip">החיישן <b>PIR צריך כדקה</b> להתייצב אחרי שמחברים אותו למתח.</div>
+  </div>
+
+  <div class="card">
+    <h3>מה אמור להופיע</h3>
+    <div class="serial">SNS,therm_adc=512,t=24.8,therm=OK,ldr=611,pir=0
+FLT,TEMP_SENSOR,adc=1023      &lt;- שלפנו את החוט
+CLEAR_FLT,TEMP_SENSOR         &lt;- חיברנו בחזרה</div>
+  </div>
+
+  <div class="card checks">
+    <h3>✔ הבדיקה עברה?</h3>
+    <label><input type="checkbox" data-k="t6a"> טמפרטורת החדר נראית הגיונית, ועולה כשמחזיקים את התרמיסטור באצבעות</label>
+    <label><input type="checkbox" data-k="t6b"> שליפת חוט התרמיסטור ← FLT תוך פחות משנייה, וחיבור בחזרה ← CLEAR_FLT</label>
+    <label><input type="checkbox" data-k="t6c"> ערך LDR באור: <input class="code" data-k="ldr_light" placeholder="___"> &nbsp; בחושך (מכסים ביד): <input class="code" data-k="ldr_dark" placeholder="___"></label>
+    <label><input type="checkbox" data-k="t6d"> ‏pir=1 כשמזיזים יד מול החיישן</label>
+  </div>
+</section>
+
+<!-- ===================== 7 ===================== -->
+<section data-title="סיום">
+  <h2>סיום שלב 1</h2>
+  <p class="sub">כל החיבורים על הלוח, וכל הבדיקות עברו.</p>
+
+  <div class="card checks">
+    <h3>בדיקה אחרונה</h3>
+    <label><input type="checkbox" data-k="f1"> <b>כשכל הרכיבים מחוברים יחד</b>, מריצים שוב את בדיקות 1–6 ובודקים שכולן עדיין עוברות</label>
+    <label><input type="checkbox" data-k="f2"> מצלמים את הלוח (שימושי לדוח ולתרשים החיבורים)</label>
+  </div>
+
+  <div class="card">
+    <h3>📋 מה לשלוח לשלב 2</h3>
+    <p>הכפתור מעתיק את כל הערכים שרשמתן, וצריך רק להדביק בצ'אט:</p>
+    <div class="serial" id="summary"></div>
+    <div class="navbtns" style="justify-content:flex-start"><button class="primary" id="copy">העתקה</button></div>
+  </div>
+</section>
+
+<div class="navbtns"><button id="prev">→ הקודם</button><button class="primary" id="next">הבא ←</button></div>
+</main>
+
+<script>
+(function(){
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem('beitShomeaS1') || '{}'); } catch(e){}
+  function save(){ try { localStorage.setItem('beitShomeaS1', JSON.stringify(store)); } catch(e){} }
+
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section'));
+  var tabs = document.getElementById('tabs');
+  var cur = 0;
+  secs.forEach(function(s,i){
+    var b = document.createElement('button');
+    b.innerHTML = s.dataset.title + '<span class="dot"></span>';
+    b.onclick = function(){ show(i); };
+    tabs.appendChild(b);
+  });
+  var btns = tabs.querySelectorAll('button');
+
+  function show(i){
+    cur = i;
+    secs.forEach(function(s,j){ s.classList.toggle('on', j===i); btns[j].classList.toggle('on', j===i); });
+    document.getElementById('prev').style.visibility = i===0 ? 'hidden':'visible';
+    document.getElementById('next').style.visibility = i===secs.length-1 ? 'hidden':'visible';
+    window.scrollTo(0,0);
+  }
+  document.getElementById('prev').onclick = function(){ if(cur>0) show(cur-1); };
+  document.getElementById('next').onclick = function(){ if(cur<secs.length-1) show(cur+1); };
+
+  var inputs = document.querySelectorAll('input[data-k]');
+  inputs.forEach(function(el){
+    var k = el.dataset.k;
+    if (el.type === 'checkbox') { el.checked = !!store[k]; el.onchange = function(){ store[k]=el.checked; save(); update(); }; }
+    else { el.value = store[k] || ''; el.oninput = function(){ store[k]=el.value; save(); update(); }; }
+  });
+
+  function update(){
+    var boxes = document.querySelectorAll('input[type=checkbox]');
+    var done = 0; boxes.forEach(function(b){ if(b.checked) done++; });
+    document.getElementById('pbar').style.width = (100*done/boxes.length)+'%';
+    document.getElementById('ptext').textContent = 'התקדמות: ' + done + ' מתוך ' + boxes.length + ' סעיפים';
+    secs.forEach(function(s,i){
+      var bx = s.querySelectorAll('input[type=checkbox]');
+      var all = bx.length>0; bx.forEach(function(b){ if(!b.checked) all=false; });
+      btns[i].classList.toggle('done', all);
+    });
+    var v = function(k){ return store[k] || '?'; };
+    document.getElementById('summary').textContent =
+      'LCD address: ' + v('lcdaddr') + '\n' +
+      'LCD full_line_us: ' + v('lcdus') + '\n' +
+      'Matrix max_row_us: ' + v('rowus') + '\n' +
+      'LDR light: ' + v('ldr_light') + '   LDR dark: ' + v('ldr_dark') + '\n' +
+      'IR ACK=' + v('ir_ack') + ' 1=' + v('ir_1') + ' 2=' + v('ir_2') + ' 3=' + v('ir_3') +
+      ' 4=' + v('ir_4') + ' 5=' + v('ir_5') + ' ARM=' + v('ir_arm') + ' LOG=' + v('ir_log');
+  }
+  document.getElementById('copy').onclick = function(){
+    var t = document.getElementById('summary').textContent, b = this;
+    function ok(){ b.textContent = 'הועתק ✓'; setTimeout(function(){ b.textContent='העתקה'; },1500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function(){});
+  };
+
+  update(); show(0);
+})();
+</script>
+</body>
+</html>
