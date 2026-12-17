@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>בית שומע – מסך הדלת</title>
+<style>
+  :root { --bg:#0f1720; --fg:#f3f5f7; --mut:#8b98a7; --acc:#3fb6ff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--fg);
+    font-family:"Segoe UI","Arial Hebrew",Arial,sans-serif; overflow:hidden; }
+  #screen { position:fixed; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; text-align:center; padding:4vh 4vw;
+    transition:background .4s; }
+  #top { position:absolute; top:3vh; right:4vw; left:4vw; display:flex;
+    justify-content:space-between; align-items:center; color:var(--mut); font-size:2.4vh; }
+  #brand { font-weight:700; letter-spacing:.02em; color:var(--fg); }
+  #clock { font-variant-numeric:tabular-nums; direction:ltr; }
+  #icon { font-size:14vh; line-height:1; margin-bottom:3vh; }
+  #title { font-size:9vh; font-weight:800; line-height:1.15; }
+  #sub { font-size:4vh; color:#d6dde5; margin-top:2.5vh; max-width:80vw; }
+  #dots span { display:inline-block; width:2vh; height:2vh; margin:0 .8vh; border-radius:50%;
+    background:currentColor; opacity:.25; animation:d 1.2s infinite; }
+  #dots span:nth-child(2){animation-delay:.2s} #dots span:nth-child(3){animation-delay:.4s}
+  @keyframes d { 0%,100%{opacity:.25} 40%{opacity:1} }
+  #dots { margin-top:4vh; color:var(--acc); display:none; }
+  #hint { position:absolute; bottom:3vh; right:4vw; left:4vw; display:flex; gap:2vw;
+    justify-content:center; flex-wrap:wrap; font-size:2.6vh; color:var(--mut); }
+  #hint b { display:inline-block; width:1.6vh; height:1.6vh; border-radius:50%; margin-left:.8vh; vertical-align:middle; }
+  .pop { animation:pop .45s ease-out; }
+  @keyframes pop { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+
+  /* פאנל שליטה – נסתר בזמן צילום */
+  #panel { position:fixed; top:0; left:0; bottom:0; width:380px; background:#161f2a;
+    border-right:1px solid #2a3644; padding:14px; display:flex; flex-direction:column; gap:10px;
+    font-size:14px; z-index:5; transform:translateX(0); transition:transform .25s; direction:rtl; }
+  #panel.hidden { transform:translateX(-100%); }
+  #panel h3 { margin:4px 0; font-size:16px; }
+  #panel button, #panel input { font:inherit; border-radius:8px; border:1px solid #344355;
+    background:#1f2a37; color:var(--fg); padding:8px 10px; }
+  #panel button { cursor:pointer; }
+  #panel button:hover { background:#2a394b; }
+  #connect { background:#1d6fb8 !important; border-color:#1d6fb8 !important; font-weight:700; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; }
+  #cmd { flex:1; direction:ltr; text-align:left; }
+  #log { flex:1; overflow:auto; background:#0c1219; border-radius:8px; padding:8px;
+    font-family:Consolas,monospace; font-size:12px; direction:ltr; text-align:left; white-space:pre-wrap; }
+  #status { color:var(--mut); }
+  .note { color:var(--mut); font-size:12px; line-height:1.5; }
+  #toast { position:fixed; top:9vh; left:50%; transform:translateX(-50%); padding:1.6vh 3vw; border-radius:1.5vh;
+    font-size:3vh; font-weight:700; display:none; z-index:4; text-align:center; box-shadow:0 1vh 4vh rgba(0,0,0,.5); }
+  #toast code { display:block; font-family:Consolas,monospace; font-size:2.2vh; font-weight:400; opacity:.85; direction:ltr; margin-top:.6vh; }
+  #toggle { position:fixed; bottom:10px; left:10px; z-index:6; opacity:.25; background:#1f2a37;
+    color:#fff; border:1px solid #344355; border-radius:8px; padding:6px 10px; cursor:pointer; font:inherit; }
+  #toggle:hover { opacity:1; }
+</style>
+</head>
+<body>
+<div id="screen">
+  <div id="top"><span id="brand">בית שומע</span><span id="clock"></span></div>
+  <div id="icon">🔔</div>
+  <div id="title">ברוכים הבאים</div>
+  <div id="sub">לחצו על הכפתור המתאים, והדייר יקבל הודעה</div>
+  <div id="dots"><span></span><span></span><span></span></div>
+  <div id="hint">
+    <span><b style="background:#27c26b"></b>משלוח</span>
+    <span><b style="background:#3f7bff"></b>אורח</span>
+    <span><b style="background:#f2c230"></b>טכנאי</span>
+    <span><b style="background:#ffffff"></b>דחוף</span>
+    <span><b style="background:#2fd3e0"></b>נקישה בדלת</span>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="panel">
+  <h3>חיבור לארדואינו</h3>
+  <button id="connect">התחברות ללוח (COM)</button>
+  <div id="status">לא מחובר</div>
+  <div class="note">לפני החיבור יש לסגור את ה-Serial Monitor בתוכנת Arduino: רק תוכנה אחת יכולה להשתמש בפורט.</div>
+  <h3>פקודות</h3>
+  <div class="row">
+    <button data-cmd="TIME_NOW">שעה נוכחית</button>
+    <button data-cmd="STATUS">STATUS</button>
+    <button data-cmd="LOG">LOG</button>
+    <button data-cmd="NIGHT AUTO">NIGHT AUTO</button>
+    <button data-cmd="NIGHT ON">NIGHT ON</button>
+    <button data-cmd="ALARM OFF">ALARM OFF</button>
+    <button data-cmd="DISARM">DISARM</button>
+  </div>
+  <div class="row">
+    <button data-cmd="ALARM_TEST">שעון מעורר בעוד 10 שניות</button>
+    <button data-cmd="SIM FIRE">SIM FIRE</button>
+  </div>
+  <div class="row">
+    <input id="cmd" placeholder="TIME 16:30:00">
+    <button id="send">שליחה</button>
+  </div>
+  <div id="log"></div>
+  <div class="note">H: הסתרה או הצגה של הפאנל. F: מסך מלא. T: בדיקת תצוגה בלי לוח.</div>
+</div>
+<button id="toggle" title="H">☰ פאנל</button>
+
+<script>
+const EV = {
+  PACKAGE:{he:'משלוח', icon:'📦', col:'#27c26b'},
+  GUEST:{he:'אורח', icon:'🙋‍♂️', col:'#3f7bff'},
+  TECH:{he:'טכנאי', icon:'🔧', col:'#f2c230'},
+  URGENT:{he:'דחוף', icon:'⚠️', col:'#ffffff'},
+  KNOCK:{he:'נקישה בדלת', icon:'🚪', col:'#2fd3e0'},
+};
+const REPLY = {
+  COMING:{t:'אני בא!', s:'הדייר בדרך לדלת', icon:'🏃‍♂️'},
+  WAIT:{t:'רגע, המתן', s:'הדייר יגיע בעוד כמה רגעים', icon:'⏳'},
+  LEAVE:{t:'השאר ליד הדלת', s:'תודה! אפשר להשאיר את החבילה כאן', icon:'📦'},
+  NOT_NOW:{t:'לא עכשיו', s:'הדייר לא יכול לפתוח כרגע', icon:'✋'},
+  THANKS:{t:'תודה!', s:'הדייר מודה לך', icon:'🙏'},
+};
+const $ = id => document.getElementById(id);
+let port, writer, idleTimer, pendingEv = null;
+
+function tint(col, a){ // רקע כהה עם נגיעה מצבע האירוע
+  const c = col.replace('#',''); const r=parseInt(c.substr(0,2),16), g=parseInt(c.substr(2,2),16), b=parseInt(c.substr(4,2),16);
+  return `radial-gradient(circle at 50% 45%, rgba(${r},${g},${b},${a}) 0%, #0f1720 70%)`;
+}
+function show({icon, title, sub, col='#3fb6ff', wait=false, hint=false, back=0}){
+  $('icon').textContent = icon; $('title').textContent = title; $('sub').textContent = sub || '';
+  $('dots').style.display = wait ? 'block' : 'none'; $('dots').style.color = col;
+  $('hint').style.display = hint ? 'flex' : 'none';
+  $('screen').style.background = hint ? '#0f1720' : tint(col, .28);
+  for (const id of ['icon','title','sub']) { const e=$(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
+  clearTimeout(idleTimer);
+  if (back) idleTimer = setTimeout(idle, back);
+}
+function idle(){ pendingEv = null; show({icon:'🔔', title:'ברוכים הבאים', sub:'לחצו על הכפתור המתאים, והדייר יקבל הודעה', hint:true}); }
+
+const BTN_HE = {PACKAGE:'משלוח', GUEST:'אורח', TECH:'טכנאי', URGENT:'דחוף'};
+let toastTimer;
+function toast(text, code, bad){
+  const t=$('toast'); t.innerHTML=''; t.append(text); const c=document.createElement('code'); c.textContent=code; t.append(c);
+  t.style.background = bad ? '#7a1f1f' : '#1d5e36'; t.style.color='#fff'; t.style.display='block';
+  clearTimeout(toastTimer); if (!bad) toastTimer=setTimeout(()=>t.style.display='none', 5000);
+}
+function handle(line){
+  const q = line.split(',');
+  if (q[0]==='FLT' && q[1]==='BTN_STUCK') toast('תקלה: כפתור ' + (BTN_HE[q[2]]||q[2]) + ' תקוע', line, true);
+  if (q[0]==='CLEAR_FLT' && q[1]==='BTN_STUCK') toast('הכפתור השתחרר וחזר לעבוד', line, false);
+  if (q[0]==='FLT' && q[1]==='TEMP_SENSOR') toast('תקלה: גלאי האש מנותק', 'FLT,TEMP_SENSOR', true);
+  if (q[0]==='CLEAR_FLT' && q[1]==='TEMP_SENSOR') toast('גלאי האש חזר לעבוד', line, false);
+  if (q[0]==='FLT' && q[1]==='LCD') toast('תקלה: המסך התנתק', line, true);
+  if (q[0]==='CLEAR_FLT' && q[1]==='LCD') toast('המסך חזר לעבוד', line, false);
+  const p = line.split(',');
+  if (p[0] === 'EVT' && EV[p[1]]) {
+    pendingEv = p[1]; const e = EV[p[1]];
+    show({icon:e.icon, title:'ההודעה נשלחה לדייר', sub:`${e.he}. ממתינים לתשובה`, col:e.col, wait:true});
+  } else if (p[0] === 'NEXT' && EV[p[1]]) {
+    pendingEv = p[1]; const e = EV[p[1]];
+    show({icon:e.icon, title:'ההודעה נשלחה לדייר', sub:`${e.he}. ממתינים לתשובה`, col:e.col, wait:true});
+  } else if (p[0] === 'ESC' && EV[p[1]]) {
+    const e = EV[p[1]];
+    show({icon:e.icon, title:'הדייר עדיין לא ענה', sub:'המערכת מגבירה את ההתראה בתוך הבית', col:e.col, wait:true});
+  } else if (p[0] === 'ACK' && EV[p[1]]) {
+    const rp = (p.find(x => x.startsWith('REPLY=')) || '').slice(6);
+    const e = EV[p[1]];
+    if (REPLY[rp]) show({icon:REPLY[rp].icon, title:REPLY[rp].t, sub:REPLY[rp].s, col:e.col, back:8000});
+    else show({icon:'✅', title:'הדייר קיבל את ההודעה', sub:e.he, col:e.col, back:6000});
+  } else if (p[0] === 'EMG' && p[1] === 'FIRE') {
+    show({icon:'🔥', title:'אזעקת אש בבית', sub:'המערכת התריעה לדייר', col:'#ff3b30'});
+  } else if (p[0] === 'CLEAR' && p[1] === 'FIRE') {
+    idle();
+  }
+}
+
+function log(s){ const l=$('log'); l.textContent += s + '\n'; if (l.textContent.length > 20000) l.textContent = l.textContent.slice(-15000); l.scrollTop = l.scrollHeight; }
+
+async function send(cmd){
+  if (cmd === 'TIME_NOW') { const d=new Date(); cmd = 'TIME ' + [d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':'); }
+  if (cmd === 'ALARM_TEST') { // מכוון את השעון כך שההתראה תתחיל בעוד 10 שניות
+    await send('TIME 06:29:50'); await new Promise(r=>setTimeout(r,150)); cmd = 'ALARM 06:30';
+  }
+  if (!writer) { log('! לא מחובר: ' + cmd); return; }
+  await writer.write(new TextEncoder().encode(cmd + '\n'));
+  log('> ' + cmd);
+}
+
+$('connect').onclick = async () => {
+  if (!('serial' in navigator)) { alert('הדפדפן הזה לא תומך בחיבור ללוח. יש לפתוח את הקובץ ב-Chrome או ב-Edge.'); return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate:115200 });
+    writer = port.writable.getWriter();
+    $('status').textContent = 'מחובר ✓'; $('connect').textContent = 'מחובר';
+    const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += value; let i;
+      while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0,i).trim(); buf = buf.slice(i+1); if (line) { log(line); handle(line); } }
+    }
+  } catch (e) { $('status').textContent = 'שגיאה: ' + e.message; }
+};
+$('send').onclick = () => { const v=$('cmd').value.trim(); if (v) { send(v); $('cmd').value=''; } };
+$('cmd').addEventListener('keydown', e => { if (e.key === 'Enter') $('send').click(); e.stopPropagation(); });
+document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => send(b.dataset.cmd));
+$('toggle').onclick = () => $('panel').classList.toggle('hidden');
+
+let demo = 0;
+const DEMO = ['EVT,PACKAGE,16:30:00','ACK,PACKAGE,16:30:05,REPLY=LEAVE','EVT,KNOCK,16:31:00','ACK,KNOCK,16:31:04,REPLY=COMING','EVT,GUEST,16:32:00','ESC,GUEST,16:32:30','ACK,GUEST,16:32:40,REPLY=WAIT','EVT,URGENT,16:33:00','ACK,URGENT,16:33:03'];
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  const k = ({KeyH:'h', KeyF:'f', KeyT:'t'})[e.code] || e.key.toLowerCase();   // עובד גם במקלדת עברית
+  if (k === 'h' || k === 'י') $('panel').classList.toggle('hidden');
+  if (k === 'f' || k === 'כ') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  if (k === 't' || k === 'א') { const l = DEMO[demo++ % DEMO.length]; log('(בדיקה) ' + l); handle(l); }
+});
+setInterval(() => { const d=new Date(); $('clock').textContent = d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}); }, 1000);
+idle();
+</script>
+</body>
+</html>
