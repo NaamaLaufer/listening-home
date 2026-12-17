@@ -6,11 +6,7 @@
 
 *Turns the sounds of a home into light, vibration and text, and lets the resident answer a visitor without speaking.*
 
-![Arduino Uno](https://img.shields.io/badge/Arduino-Uno%20R3-00979D?logo=arduino&logoColor=white)
-![Language](https://img.shields.io/badge/C%2B%2B-AVR-00599C?logo=cplusplus&logoColor=white)
-![Version](https://img.shields.io/badge/version-v0.8-blue)
-![Flash](https://img.shields.io/badge/Flash-29.4KB%20%2F%2032KB-orange)
-![RAM](https://img.shields.io/badge/RAM-1.2KB%20%2F%202KB-orange)
+`Arduino Uno R3` · `C++ (AVR)` · `v0.8` · `Flash 29.4 / 32 KB` · `RAM 1.2 / 2 KB`
 
 </div>
 
